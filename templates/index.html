@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FB Multi Downloader - Download Video & Foto Facebook</title>
+    <meta name="description" content="Download video reels dan foto Facebook dengan mudah dan cepat. Cukup paste link dan gaskeun!">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- Animate.css -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                    },
+                    colors: {
+                        'fb-blue': '#1877f2',
+                        'fb-green': '#42b72a',
+                        'fb-dark': '#0f172a',
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body {
+            background: radial-gradient(circle at top left, #1e293b, #0f172a);
+            min-height: 100vh;
+        }
+        .glass {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .shimmer {
+            position: relative;
+            overflow: hidden;
+        }
+        .shimmer::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+            transform: rotate(45deg);
+            animation: shimmer 3s infinite;
+        }
+        @keyframes shimmer {
+            0% { transform: translateX(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) rotate(45deg); }
+        }
+        input:focus {
+            box-shadow: 0 0 0 3px rgba(24, 119, 242, 0.4);
+        }
+    </style>
+</head>
+<body class="text-white flex flex-col items-center px-4 py-10 md:py-20">
+
+    <div class="max-w-2xl w-full">
+        <!-- Header Section -->
+        <div class="text-center mb-10 animate__animated animate__fadeInDown">
+            <h1 class="text-4xl md:text-6xl font-bold mb-4 bg-gradient-to-r from-blue-400 to-indigo-500 bg-clip-text text-transparent">
+                FB Downloader <span class="text-white text-3xl align-top">v2</span>
+            </h1>
+            <p class="text-slate-400 text-lg">Download Video & Foto Facebook Tanpa Ribet</p>
+        </div>
+
+        <!-- Main Card -->
+        <div class="glass p-8 md:p-10 rounded-3xl shadow-2xl animate__animated animate__fadeInUp">
+            <form method="POST" class="space-y-6">
+                <div class="relative group">
+                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400 group-focus-within:text-fb-blue transition-colors">
+                        <i data-lucide="link" class="w-5 h-5"></i>
+                    </div>
+                    <input type="text" name="url" 
+                        class="block w-full pl-12 pr-4 py-4 bg-white/10 border border-white/10 rounded-2xl text-white placeholder-slate-500 focus:outline-none focus:ring-0 focus:border-fb-blue transition-all duration-300" 
+                        placeholder="Paste link Video atau Foto di sini..." required>
+                </div>
+                
+                <button type="submit" 
+                    class="shimmer w-full py-4 bg-fb-blue hover:bg-blue-600 text-white font-bold rounded-2xl shadow-lg transform active:scale-95 transition-all duration-200 flex items-center justify-center space-x-2">
+                    <i data-lucide="zap" class="w-5 h-5 fill-current"></i>
+                    <span>Gass Download!</span>
+                </button>
+            </form>
+
+            <!-- Result Section -->
+            {% if video %}
+            <div id="result" class="mt-10 pt-10 border-t border-white/10 animate__animated animate__zoomIn">
+                {% if video.error %}
+                    <div class="bg-red-500/20 border border-red-500/50 text-red-200 px-4 py-3 rounded-2xl text-center">
+                        <i data-lucide="alert-circle" class="w-6 h-6 mx-auto mb-2 text-red-400"></i>
+                        {{ video.error }}
+                    </div>
+                {% else %}
+                    <div class="space-y-8">
+                        <!-- Preview Container -->
+                        <div class="relative group rounded-3xl overflow-hidden shadow-2xl border border-white/5 bg-slate-800">
+                            <img src="{{ video.thumbnail }}" class="w-full h-auto object-cover transform group-hover:scale-105 transition-transform duration-700" alt="Preview Content">
+                            
+                            <!-- Video Duration Badge -->
+                            {% if video.is_video and video.duration %}
+                            <div class="absolute top-4 right-4 bg-black/70 backdrop-blur-md px-3 py-1 rounded-full text-xs font-bold flex items-center space-x-1 border border-white/10">
+                                <i data-lucide="clock" class="w-3 h-3"></i>
+                                <span>{{ video.duration }}</span>
+                            </div>
+                            {% endif %}
+                            
+                            <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent opacity-60"></div>
+                        </div>
+
+                        <!-- Info Cards -->
+                        <div class="space-y-6">
+                            <!-- Uploader Info -->
+                            <div class="flex items-center space-x-4 p-4 rounded-2xl bg-white/5 border border-white/5 hover:bg-white/10 transition-colors group">
+                                <div class="w-12 h-12 rounded-full bg-gradient-to-br from-fb-blue to-blue-600 flex items-center justify-center text-xl font-bold text-white shadow-lg">
+                                    {{ video.uploader[0] | upper }}
+                                </div>
+                                <div class="flex-1">
+                                    <p class="text-xs text-slate-500 uppercase tracking-wider font-semibold">Berbagi oleh</p>
+                                    <a href="{{ video.uploader_url }}" target="_blank" class="text-lg font-bold text-blue-400 hover:text-blue-300 flex items-center space-x-1 group-hover:translate-x-1 transition-transform">
+                                        <span>{{ video.uploader }}</span>
+                                        <i data-lucide="external-link" class="w-4 h-4"></i>
+                                    </a>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-xs text-slate-500 uppercase tracking-wider font-semibold">Diunggah</p>
+                                    <p class="text-sm font-medium text-slate-300">{{ video.upload_date or 'Baru-baru ini' }}</p>
+                                </div>
+                            </div>
+
+                            <!-- Post Title -->
+                            <h4 class="text-2xl font-bold leading-tight">{{ video.title }}</h4>
+
+                            <!-- Metrics Grid -->
+                            <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                                <div class="bg-white/5 p-3 rounded-xl border border-white/5 flex items-center space-x-3">
+                                    <div class="p-2 rounded-lg bg-blue-500/20 text-blue-400">
+                                        <i data-lucide="eye" class="w-4 h-4"></i>
+                                    </div>
+                                    <div>
+                                        <p class="text-[10px] text-slate-500 uppercase font-bold">Views</p>
+                                        <p class="text-sm font-bold">{{ video.views or '0' }}</p>
+                                    </div>
+                                </div>
+                                <div class="bg-white/5 p-3 rounded-xl border border-white/5 flex items-center space-x-3">
+                                    <div class="p-2 rounded-lg bg-pink-500/20 text-pink-400">
+                                        <i data-lucide="heart" class="w-4 h-4 fill-current"></i>
+                                    </div>
+                                    <div>
+                                        <p class="text-[10px] text-slate-500 uppercase font-bold">Likes</p>
+                                        <p class="text-sm font-bold">{{ video.likes or '-' }}</p>
+                                    </div>
+                                </div>
+                                <div class="bg-white/5 p-3 rounded-xl border border-white/5 flex items-center space-x-3 col-span-2 md:col-span-1">
+                                    <div class="p-2 rounded-lg bg-purple-500/20 text-purple-400">
+                                        <i data-lucide="message-circle" class="w-4 h-4"></i>
+                                    </div>
+                                    <div>
+                                        <p class="text-[10px] text-slate-500 uppercase font-bold">Comments</p>
+                                        <p class="text-sm font-bold">{{ video.comment_count or '-' }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Download Button -->
+                            <a href="/download_file?url={{ video.download_url | urlencode }}&filename={{ video.title | urlencode }}&is_video={{ video.is_video | lower }}" 
+                                class="w-full py-5 bg-gradient-to-r from-fb-green to-emerald-600 hover:from-emerald-500 hover:to-green-500 text-white font-black text-lg rounded-2xl shadow-xl flex items-center justify-center space-x-3 transform hover:-translate-y-1 active:scale-[0.98] transition-all duration-300 group">
+                                <i data-lucide="{{ 'download-cloud' if video.is_video else 'image' }}" class="w-6 h-6 animate-bounce group-hover:animate-none"></i>
+                                <span>DOWNLOAD {{ 'VIDEO' if video.is_video else 'FOTO' }} SEKARANG</span>
+                            </a>
+                            
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+
+        <footer class="mt-8 text-center text-slate-600 text-xs animate__animated animate__fadeInUp animate__delay-1s">
+            <div class="mt-8 pt-6 border-t border-white/10 text-center">
+                <p>&copy; 2026 FB Downloader Project</p>
+                <p class="text-xs text-gray-500 mt-1">Made with ☕ & Python</p>
+                <p class="text-gray-400 text-sm mb-4 mt-1">
+                    Developed with ❤️ by <a href="https://github.com/Gansputra" target="_blank" class="font-bold text-transparent bg-clip-text bg-gradient-to-r from-pink-400 to-purple-400 hover:opacity-80 transition-opacity">Gansputra</a>
+                </p>
+                
+                <div class="flex justify-center gap-4">
+                    <a href="https://github.com/Gansputra" target="_blank" class="p-2 rounded-full bg-white/5 hover:bg-white/20 hover:text-pink-400 transition-all duration-300 transform hover:scale-110 hover:rotate-12">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path></svg>
+                    </a>
+
+                    <a href="https://instagram.com/gans.putra_" target="_blank" class="p-2 rounded-full bg-white/5 hover:bg-white/20 hover:text-pink-500 transition-all duration-300 transform hover:scale-110 hover:-rotate-12">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+                    </a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Inisialisasi Lucide Icons
+        lucide.createIcons();
+
+        // Logic Popup untuk Konten Privat/Error/Not Found
+        {% if private_error %}
+        Swal.fire({
+            icon: 'error',
+            title: '<span class="text-slate-200">Waduh, Gagal Bro!</span>',
+            html: '<p class="text-slate-400">Link ini nggak bisa diproses. Facebook mungkin memblokir akses atau kontennya berasal dari Grup/Akun PRIVAT yang butuh login khusus.</p>',
+            background: '#1e293b',
+            confirmButtonColor: '#1877f2',
+            confirmButtonText: 'Oke Siap!',
+            customClass: {
+                popup: 'rounded-3xl border border-white/10 shadow-2xl'
+            }
+        });
+        {% endif %}
+
+        // Smooth scroll to result
+        if (document.getElementById('result')) {
+            document.getElementById('result').scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
